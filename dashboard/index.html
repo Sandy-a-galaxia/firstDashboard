@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard de Ventas de Sudaderas</title>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0, #020617 55%, #000 100%);
+            color: #e5e7eb;
+        }
+        .dashboard-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 24px 24px 40px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .title-block {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .title-block h1 {
+            font-size: 26px;
+            margin: 0;
+        }
+        .title-block span {
+            font-size: 13px;
+            color: #9ca3af;
+        }
+        .filters {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, rgba(76,29,149,0.7), rgba(30,64,175,0.7));
+            padding: 10px 14px;
+            border-radius: 999px;
+            box-shadow: 0 14px 40px rgba(15,23,42,0.65);
+            border: 1px solid rgba(129,140,248,0.5);
+        }
+        .filters label {
+            font-size: 13px;
+            color: #e5e7eb;
+            white-space: nowrap;
+        }
+        .filters select {
+            background: rgba(15,23,42,0.9);
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.8);
+            color: #e5e7eb;
+            padding: 6px 10px;
+            font-size: 13px;
+            outline: none;
+        }
+        .filters button {
+            border-radius: 999px;
+            border: none;
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            background: rgba(248,250,252,0.9);
+            color: #111827;
+            font-weight: 600;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 2.1fr 1.3fr;
+            grid-gap: 18px;
+            margin-bottom: 18px;
+        }
+        .card {
+            background: radial-gradient(circle at top left, rgba(76,29,149,0.25), rgba(15,23,42,0.95));
+            border-radius: 18px;
+            padding: 14px 14px 6px;
+            box-shadow: 0 20px 45px rgba(15,23,42,0.9);
+            border: 1px solid rgba(30,64,175,0.6);
+        }
+        .card h2 {
+            font-size: 15px;
+            margin: 0 0 2px;
+        }
+        .card p {
+            font-size: 11px;
+            color: #9ca3af;
+            margin: 0 0 4px;
+        }
+        .card-full {
+            background: radial-gradient(circle at top right, rgba(37,99,235,0.25), rgba(15,23,42,0.98));
+            border-radius: 18px;
+            padding: 14px 14px 6px;
+            box-shadow: 0 20px 45px rgba(15,23,42,0.9);
+            border: 1px solid rgba(79,70,229,0.7);
+        }
+        .card-full h2 {
+            font-size: 15px;
+            margin: 0 0 2px;
+        }
+        .card-full p {
+            font-size: 11px;
+            color: #9ca3af;
+            margin: 0 0 4px;
+        }
+        .plot-container {
+            height: 360px;
+        }
+        .plot-container-wide {
+            height: 360px;
+        }
+        @media (max-width: 980px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .plot-container {
+                height: 320px;
+            }
+            .plot-container-wide {
+                height: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="header">
+        <div class="title-block">
+            <h1>Dashboard de Ventas de Sudaderas</h1>
+            <span>Resumen interactivo por producto, mes y volumen de ventas</span>
+        </div>
+        <div class="filters">
+            <label for="producto-select">Filtrar por producto</label>
+            <select id="producto-select">
+                <option value="__all__">Todos</option>
+                <option value="Bordado Premium en Sudadera">Bordado Premium en Sudadera</option><option value="Sudadera Active DryFlex">Sudadera Active DryFlex</option><option value="Sudadera Clásica 24/7">Sudadera Clásica 24/7</option><option value="Sudadera Galaxy Runner">Sudadera Galaxy Runner</option><option value="Sudadera GymCore Pro">Sudadera GymCore Pro</option><option value="Sudadera Nube Suave">Sudadera Nube Suave</option><option value="Sudadera Personalizada Full Print">Sudadera Personalizada Full Print</option><option value="Sudadera Retro Gamer 90’s">Sudadera Retro Gamer 90’s</option><option value="Sudadera ThermoShield Pro">Sudadera ThermoShield Pro</option><option value="Sudadera Urban Fit Deluxe">Sudadera Urban Fit Deluxe</option>
+            </select>
+            <button id="btn-reset">Reset</button>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Ventas mensuales</h2>
+            <p>Evolución de las ventas por mes. Usa el filtro superior para centrarte en un solo producto.</p>
+            <div id="line-container" class="plot-container"><div>                            <div id="7df67779-2450-467d-b4ef-d1f7b3028023" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script type="text/javascript">                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("7df67779-2450-467d-b4ef-d1f7b3028023")) {                    Plotly.newPlot(                        "7df67779-2450-467d-b4ef-d1f7b3028023",                        [{"hovertemplate":"Producto=Bordado Premium en Sudadera\u003cbr\u003eMes=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Bordado Premium en Sudadera","line":{"color":"#4C1D95","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines+markers","name":"Bordado Premium en Sudadera","orientation":"v","showlegend":true,"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"xaxis":"x","y":{"dtype":"i2","bdata":"QgAnAJsAugDvAHEAhgBuAPEAyQAYAIkA"},"yaxis":"y","type":"scatter"},{"hovertemplate":"Producto=Sudadera Active DryFlex\u003cbr\u003eMes=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Active DryFlex","line":{"color":"#5B21B6","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines+markers","name":"Sudadera Active DryFlex","orientation":"v","showlegend":true,"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"xaxis":"x","y":{"dtype":"i2","bdata":"nwC\u002fAGYAIwDyAJ4AcgDwAF0AKwCtAEsA"},"yaxis":"y","type":"scatter"},{"hovertemplate":"Producto=Sudadera Clásica 24\u002f7\u003cbr\u003eMes=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Clásica 24\u002f7","line":{"color":"#7C3AED","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines+markers","name":"Sudadera Clásica 24\u002f7","orientation":"v","showlegend":true,"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"xaxis":"x","y":{"dtype":"i2","bdata":"hQDVALEAigDCAO8AewB4AFMA2gDXAO8A"},"yaxis":"y","type":"scatter"},{"hovertemplate":"Producto=Sudadera Galaxy Runner\u003cbr\u003eMes=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Galaxy Runner","line":{"color":"#6366F1","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines+markers","name":"Sudadera Galaxy Runner","orientation":"v","showlegend":true,"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"xaxis":"x","y":{"dtype":"i2","bdata":"gABEADoAOABFAJkAfgCUACQANgBAALkA"},"yaxis":"y","type":"scatter"},{"hovertemplate":"Producto=Sudadera GymCore Pro\u003cbr\u003eMes=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera GymCore Pro","line":{"color":"#3B82F6","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines+markers","name":"Sudadera GymCore Pro","orientation":"v","showlegend":true,"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"xaxis":"x","y":{"dtype":"i2","bdata":"+gBvAKoAugBsAHMAtwAnAKwAJQAUAKYA"},"yaxis":"y","type":"scatter"},{"hovertemplate":"Producto=Sudadera Nube Suave\u003cbr\u003eMes=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Nube Suave","line":{"color":"#0EA5E9","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines+markers","name":"Sudadera Nube Suave","orientation":"v","showlegend":true,"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"xaxis":"x","y":{"dtype":"i2","bdata":"tQCNAHgArACOAHQA6AAaABcAJQBKACoA"},"yaxis":"y","type":"scatter"},{"hovertemplate":"Producto=Sudadera Personalizada Full Print\u003cbr\u003eMes=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Personalizada Full Print","line":{"color":"#4C1D95","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines+markers","name":"Sudadera Personalizada Full Print","orientation":"v","showlegend":true,"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"xaxis":"x","y":{"dtype":"i2","bdata":"1QDrANcAUwBdALUA6gAdANIAyQDvAIQA"},"yaxis":"y","type":"scatter"},{"hovertemplate":"Producto=Sudadera Retro Gamer 90’s\u003cbr\u003eMes=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Retro Gamer 90’s","line":{"color":"#5B21B6","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines+markers","name":"Sudadera Retro Gamer 90’s","orientation":"v","showlegend":true,"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"xaxis":"x","y":{"dtype":"i2","bdata":"0ABVAK8ATgDQAEkA1wBSAHAA3gDaANMA"},"yaxis":"y","type":"scatter"},{"hovertemplate":"Producto=Sudadera ThermoShield Pro\u003cbr\u003eMes=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera ThermoShield Pro","line":{"color":"#7C3AED","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines+markers","name":"Sudadera ThermoShield Pro","orientation":"v","showlegend":true,"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"xaxis":"x","y":{"dtype":"i2","bdata":"tAAyAMEAnQBqAGEA4wC2AMoAOwDiABsA"},"yaxis":"y","type":"scatter"},{"hovertemplate":"Producto=Sudadera Urban Fit Deluxe\u003cbr\u003eMes=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Urban Fit Deluxe","line":{"color":"#6366F1","dash":"solid"},"marker":{"symbol":"circle"},"mode":"lines+markers","name":"Sudadera Urban Fit Deluxe","orientation":"v","showlegend":true,"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"xaxis":"x","y":{"dtype":"i2","bdata":"yQCMAD0APgC9AD8ASwBqAIkAQQBBAIgA"},"yaxis":"y","type":"scatter"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"title":{"text":"Mes"},"gridcolor":"rgba(148,163,184,0.2)"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Ventas"},"gridcolor":"rgba(148,163,184,0.2)"},"legend":{"title":{"text":"Producto"},"tracegroupgap":0},"title":{"text":"Ventas mensuales por producto","font":{"size":22,"color":"#E5E7EB"}},"font":{"color":"#E5E7EB"},"plot_bgcolor":"rgba(12,10,24,0.9)","paper_bgcolor":"rgba(12,10,24,1)"},                        {"responsive": true}                    )                };            </script>        </div></div>
+        </div>
+        <div class="card">
+            <h2>Ventas promedio anuales</h2>
+            <p>Promedio de ventas anuales por producto.</p>
+            <div id="bar-container" class="plot-container"><div>                            <div id="fd313717-da74-44e8-87fe-716f648333d4" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script type="text/javascript">                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("fd313717-da74-44e8-87fe-716f648333d4")) {                    Plotly.newPlot(                        "fd313717-da74-44e8-87fe-716f648333d4",                        [{"hovertemplate":"Producto=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Bordado Premium en Sudadera","marker":{"color":"#4C1D95","pattern":{"shape":""}},"name":"Bordado Premium en Sudadera","orientation":"v","showlegend":true,"textposition":"auto","x":["Bordado Premium en Sudadera"],"xaxis":"x","y":{"dtype":"f8","bdata":"q6qqqqoiYUA="},"yaxis":"y","type":"bar"},{"hovertemplate":"Producto=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Active DryFlex","marker":{"color":"#5B21B6","pattern":{"shape":""}},"name":"Sudadera Active DryFlex","orientation":"v","showlegend":true,"textposition":"auto","x":["Sudadera Active DryFlex"],"xaxis":"x","y":{"dtype":"f8","bdata":"VVVVVVXtYEA="},"yaxis":"y","type":"bar"},{"hovertemplate":"Producto=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Clásica 24\u002f7","marker":{"color":"#7C3AED","pattern":{"shape":""}},"name":"Sudadera Clásica 24\u002f7","orientation":"v","showlegend":true,"textposition":"auto","x":["Sudadera Clásica 24\u002f7"],"xaxis":"x","y":{"dtype":"f8","bdata":"q6qqqqrKZUA="},"yaxis":"y","type":"bar"},{"hovertemplate":"Producto=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Galaxy Runner","marker":{"color":"#6366F1","pattern":{"shape":""}},"name":"Sudadera Galaxy Runner","orientation":"v","showlegend":true,"textposition":"auto","x":["Sudadera Galaxy Runner"],"xaxis":"x","y":{"dtype":"f8","bdata":"q6qqqqraV0A="},"yaxis":"y","type":"bar"},{"hovertemplate":"Producto=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera GymCore Pro","marker":{"color":"#3B82F6","pattern":{"shape":""}},"name":"Sudadera GymCore Pro","orientation":"v","showlegend":true,"textposition":"auto","x":["Sudadera GymCore Pro"],"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAA4YEA="},"yaxis":"y","type":"bar"},{"hovertemplate":"Producto=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Nube Suave","marker":{"color":"#0EA5E9","pattern":{"shape":""}},"name":"Sudadera Nube Suave","orientation":"v","showlegend":true,"textposition":"auto","x":["Sudadera Nube Suave"],"xaxis":"x","y":{"dtype":"f8","bdata":"VVVVVVU1W0A="},"yaxis":"y","type":"bar"},{"hovertemplate":"Producto=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Personalizada Full Print","marker":{"color":"#4C1D95","pattern":{"shape":""}},"name":"Sudadera Personalizada Full Print","orientation":"v","showlegend":true,"textposition":"auto","x":["Sudadera Personalizada Full Print"],"xaxis":"x","y":{"dtype":"f8","bdata":"q6qqqqqCZUA="},"yaxis":"y","type":"bar"},{"hovertemplate":"Producto=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Retro Gamer 90’s","marker":{"color":"#5B21B6","pattern":{"shape":""}},"name":"Sudadera Retro Gamer 90’s","orientation":"v","showlegend":true,"textposition":"auto","x":["Sudadera Retro Gamer 90’s"],"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAACoY0A="},"yaxis":"y","type":"bar"},{"hovertemplate":"Producto=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera ThermoShield Pro","marker":{"color":"#7C3AED","pattern":{"shape":""}},"name":"Sudadera ThermoShield Pro","orientation":"v","showlegend":true,"textposition":"auto","x":["Sudadera ThermoShield Pro"],"xaxis":"x","y":{"dtype":"f8","bdata":"VVVVVVXFYUA="},"yaxis":"y","type":"bar"},{"hovertemplate":"Producto=%{x}\u003cbr\u003eVentas=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sudadera Urban Fit Deluxe","marker":{"color":"#6366F1","pattern":{"shape":""}},"name":"Sudadera Urban Fit Deluxe","orientation":"v","showlegend":true,"textposition":"auto","x":["Sudadera Urban Fit Deluxe"],"xaxis":"x","y":{"dtype":"f8","bdata":"VVVVVVUVW0A="},"yaxis":"y","type":"bar"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"title":{"text":"Producto"},"categoryorder":"array","categoryarray":["Bordado Premium en Sudadera","Sudadera Active DryFlex","Sudadera Clásica 24\u002f7","Sudadera Galaxy Runner","Sudadera GymCore Pro","Sudadera Nube Suave","Sudadera Personalizada Full Print","Sudadera Retro Gamer 90’s","Sudadera ThermoShield Pro","Sudadera Urban Fit Deluxe"],"gridcolor":"rgba(148,163,184,0.2)"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Ventas"},"gridcolor":"rgba(148,163,184,0.2)"},"legend":{"title":{"text":"Producto"},"tracegroupgap":0},"title":{"text":"Ventas promedio anuales por producto","font":{"size":22,"color":"#E5E7EB"}},"barmode":"relative","font":{"color":"#E5E7EB"},"plot_bgcolor":"rgba(12,10,24,0.9)","paper_bgcolor":"rgba(12,10,24,1)","showlegend":false},                        {"responsive": true}                    )                };            </script>        </div></div>
+        </div>
+    </div>
+
+    <div class="card-full">
+        <h2>Mapa de calor de ventas</h2>
+        <p>Intensidad de ventas por producto y mes.</p>
+        <div id="hm-container" class="plot-container-wide"><div>                            <div id="94b567fd-38f1-48ce-9995-3528e5afa0c5" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script type="text/javascript">                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("94b567fd-38f1-48ce-9995-3528e5afa0c5")) {                    Plotly.newPlot(                        "94b567fd-38f1-48ce-9995-3528e5afa0c5",                        [{"colorbar":{"tickfont":{"color":"#E5E7EB"},"title":{"text":"Ventas"}},"colorscale":[[0.0,"#0F172A"],[0.25,"#312E81"],[0.5,"#4C1D95"],[0.75,"#7C3AED"],[1.0,"#A855F7"]],"x":["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],"y":["Bordado Premium en Sudadera","Sudadera Active DryFlex","Sudadera Clásica 24\u002f7","Sudadera Galaxy Runner","Sudadera GymCore Pro","Sudadera Nube Suave","Sudadera Personalizada Full Print","Sudadera Retro Gamer 90’s","Sudadera ThermoShield Pro","Sudadera Urban Fit Deluxe"],"z":{"dtype":"i2","bdata":"QgAnAJsAugDvAHEAhgBuAPEAyQAYAIkAnwC\u002fAGYAIwDyAJ4AcgDwAF0AKwCtAEsAhQDVALEAigDCAO8AewB4AFMA2gDXAO8AgABEADoAOABFAJkAfgCUACQANgBAALkA+gBvAKoAugBsAHMAtwAnAKwAJQAUAKYAtQCNAHgArACOAHQA6AAaABcAJQBKACoA1QDrANcAUwBdALUA6gAdANIAyQDvAIQA0ABVAK8ATgDQAEkA1wBSAHAA3gDaANMAtAAyAMEAnQBqAGEA4wC2AMoAOwDiABsAyQCMAD0APgC9AD8ASwBqAIkAQQBBAIgA","shape":"10, 12"},"type":"heatmap"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"font":{"color":"#E5E7EB"},"title":{"text":"Mapa de calor de ventas (Producto vs Mes)","font":{"size":22,"color":"#E5E7EB"}},"xaxis":{"gridcolor":"rgba(148,163,184,0.2)"},"yaxis":{"gridcolor":"rgba(148,163,184,0.2)"},"plot_bgcolor":"rgba(12,10,24,0.9)","paper_bgcolor":"rgba(12,10,24,1)"},                        {"responsive": true}                    )                };            </script>        </div></div>
+    </div>
+</div>
+
+<script>
+// Script para filtrar los gráficos por producto usando Plotly Restyle
+
+function getPlot(divId) {
+    var div = document.getElementById(divId);
+    if (!div) return null;
+    if (div.data) return div; // a veces el gráfico está directamente
+    // Si to_html incrusta el gráfico como el primer hijo
+    var innerPlot = div.querySelector('.js-plotly-plot');
+    return innerPlot || div;
+}
+
+function applyFilter(producto) {
+    var linePlot = getPlot('line-container');
+    var barPlot = getPlot('bar-container');
+    var hmPlot = getPlot('hm-container');
+
+    if (!linePlot || !barPlot || !hmPlot) return;
+
+    if (producto === '__all__') {
+        Plotly.restyle(linePlot, {'visible': true});
+        Plotly.restyle(barPlot, {'visible': true});
+        Plotly.restyle(hmPlot, {'visible': true});
+    } else {
+        // Línea: mostrar solo la serie cuyo nombre coincida
+        var lineVis = [];
+        var barVis = [];
+        var hmY = [];
+
+        if (linePlot.data) {
+            for (var i = 0; i < linePlot.data.length; i++) {
+                lineVis.push(linePlot.data[i].name === producto);
+            }
+        }
+
+        if (barPlot.data) {
+            for (var j = 0; j < barPlot.data.length; j++) {
+                barVis.push(barPlot.data[j].x && barPlot.data[j].x[0] === producto);
+            }
+        }
+
+        if (hmPlot.data && hmPlot.data[0]) {
+            hmY = hmPlot.data[0].y || [];
+            var mask = [];
+            for (var k = 0; k < hmY.length; k++) {
+                mask.push(hmY[k] === producto);
+            }
+            // para el heatmap usamos restyle en y y z
+            var zData = hmPlot.data[0].z;
+            var newZ = [];
+            for (var r = 0; r < zData.length; r++) {
+                if (hmY[r] === producto) {
+                    newZ.push(zData[r]);
+                }
+            }
+            Plotly.restyle(hmPlot, {
+                y: [hmY.filter(function(yVal){ return yVal === producto; })],
+                z: [newZ]
+            });
+        }
+
+        if (lineVis.length) {
+            Plotly.restyle(linePlot, 'visible', lineVis);
+        }
+        if (barVis.length) {
+            Plotly.restyle(barPlot, 'visible', barVis);
+        }
+    }
+}
+
+var selectEl = document.getElementById('producto-select');
+var resetBtn = document.getElementById('btn-reset');
+
+selectEl.addEventListener('change', function() {
+    applyFilter(this.value);
+});
+
+resetBtn.addEventListener('click', function() {
+    selectEl.value = '__all__';
+    applyFilter('__all__');
+});
+</script>
+
+</body>
+</html>
